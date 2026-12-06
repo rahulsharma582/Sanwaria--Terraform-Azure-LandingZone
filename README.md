@@ -90,3 +90,7 @@ terraform plan
 ```
 
 Create a local `terraform.tfvars` from the example only after supplying unique credentials securely. Review the plan and confirm the target subscription before any apply.
+
+## IaC scan status
+
+The Terraform CI workflow runs Checkov as a non-blocking baseline. Review and remediate any reported findings before using this learning project in a production subscription. The automatic production apply workflow has been removed; deployment remains a deliberate manual process until OIDC, protected approvals and state controls are configured.
