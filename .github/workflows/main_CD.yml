@@ -1,49 +1,22 @@
-name: Main Branch CD
+name: Production deployment disabled
 
 on:
+  workflow_dispatch:
+    inputs:
+      acknowledge:
+        description: "This workflow is intentionally disabled. Use the validated plan workflow only."
+        required: true
+        type: boolean
+        default: false
 
-  push:
-
-    branches:
-
-      - main
+permissions:
+  contents: read
 
 jobs:
-
-  terraform:
-
+  notice:
     runs-on: ubuntu-latest
-
-    environment: Production
-
     steps:
-
-    - uses: actions/checkout@v4
-
-    - uses: hashicorp/setup-terraform@v3
-
-    - name: Terraform Format
-      run: terraform fmt 
-      working-directory: enviornments/prod
-      
-    - name: Terraform Init
-      run: terraform init
-      working-directory: enviornments/prod
-      
-    - name: Terraform Validate
-      run: terraform validate
-      working-directory: enviornments/prod
-
-    - name: Azure Login
-      uses: azure/login@v2
-      with:
-       creds: ${{ secrets.azure_cred123 }}
-      
-    - name: Terraform Plan
-      run: terraform plan
-      working-directory: enviornments/prod
-
-  
-    - name: Apply
-      working-directory:  enviornments/prod
-      run: terraform apply -auto-approve 
+      - name: Explain deployment gate
+        run: |
+          echo "Production apply is disabled until OIDC authentication, remote state, protected Environment approvals, and a reviewed plan/apply artifact flow are configured."
+          exit 1
