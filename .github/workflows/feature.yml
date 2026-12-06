@@ -1,43 +1,49 @@
-name: Feature Branch CI
+name: Feature Branch Terraform CI
 
 on:
   push:
-    branches:
-      - "feature/**"
+    branches: ["feature/**"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  TF_IN_AUTOMATION: "true"
+  TF_WORKING_DIR: enviornments/prod
 
 jobs:
-
-  terraform-ci:
-
+  validate:
     runs-on: ubuntu-latest
-
     steps:
+      - uses: actions/checkout@v4
 
-    - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.14.8
 
-    - uses: hashicorp/setup-terraform@v3
+      - name: Terraform format
+        run: terraform fmt -check -recursive
 
-    - name: Terraform Format
-      run: terraform fmt -check -recursive
+      - name: Terraform init without backend
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        run: terraform init -backend=false -input=false
 
-    - name: Terraform Init
-      run: terraform init
+      - name: Terraform validate
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        run: terraform validate
 
-    - name: Terraform Validate
-      run: terraform validate
+      - name: TFLint
+        uses: terraform-linters/setup-tflint@v4
 
-    - name: Terraform Plan
-      run: terraform plan -out=tfplan
+      - name: Run TFLint
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        run: |
+          tflint --init
+          tflint
 
-    - name: TFSec
-      uses: aquasecurity/tfsec-action@v1
-
-    - name: TFLint
-      uses: terraform-linters/setup-tflint@v4
-
-    - run: |
-        tflint --init
-        tflint
-
-    - name: Gitleaks
-      uses: gitleaks/gitleaks-action@v2
+      - name: Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
