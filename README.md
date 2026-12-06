@@ -73,3 +73,20 @@ This repository contains reusable module folders and a production environment co
 ## License
 
 See [LICENSE](LICENSE).
+
+## Security notice
+
+A previously committed production tfvars file contained static VM administrator passwords. The tracked file has been removed and replaced with a sanitized `terraform.tfvars.example`. Because Git history may still contain the old values, rotate every password that may have been used by deployed VMs and consider a repository history rewrite before making this repository public. Keep populated tfvars files out of Git and use protected pipeline secrets or a secret manager.
+
+## Validate locally
+
+Run from `enviornments/prod`:
+
+```bash
+terraform init -backend=false
+terraform fmt -check -recursive
+terraform validate
+terraform plan
+```
+
+Create a local `terraform.tfvars` from the example only after supplying unique credentials securely. Review the plan and confirm the target subscription before any apply.
